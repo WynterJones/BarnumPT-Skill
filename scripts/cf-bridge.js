@@ -337,7 +337,8 @@
      * ClickFunnels stores it as {"page_tree": "<stringified tree>"} - a bare tree
      * uploads happily and then renders as an empty page.
      */
-    async push(tree) {
+    async push(tree, options = {}) {
+      const { reload = true, reloadDelay = 3000 } = options
       const ctx = await this.ctx()
       if (!ctx.pageId) throw new Error('no page id - open the page editor first')
 
@@ -359,7 +360,22 @@
 
       const live = await put(urls.live_data_put_url)
       const draft = urls.draft_data_put_url ? await put(urls.draft_data_put_url) : null
-      return { pageId: ctx.pageId, live, draft, bytes: body.length }
+
+      // Refresh the canvas so the change shows up without anyone touching anything.
+      // Reloading the editor iframe rather than the tab keeps this bridge alive, and
+      // keeps the dialog open for blog posts and lessons. Scheduled rather than
+      // awaited so this call returns its result first.
+      let reloading = null
+      if (reload) {
+        const frame = document.querySelector('#react-editor-iframe')
+        setTimeout(() => {
+          if (frame) frame.src = frame.src
+          else location.reload()
+        }, reloadDelay)
+        reloading = frame ? `editor in ${reloadDelay}ms` : `tab in ${reloadDelay}ms`
+      }
+
+      return { pageId: ctx.pageId, live, draft, bytes: body.length, reloading }
     },
 
     /**

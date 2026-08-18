@@ -79,11 +79,18 @@ imported page. Fix the markup and build again before pushing.
 ### 5. Push it into the page
 
 ```js
-await CF.push()   // -> { pageId, live: 200, draft: 200, bytes }
+await CF.push()   // -> { pageId, live: 200, draft: 200, bytes, reloading }
 ```
 
-Then reload the editor tab so ClickFunnels re-reads the page. Blog posts and course
-lessons need a different tree shape; the bridge detects that and handles it.
+The editor canvas refreshes itself about three seconds later, so the user watches the
+page appear without touching anything. It reloads the editor iframe rather than the
+tab, which keeps the bridge loaded and keeps the dialog open for blog posts and
+lessons — so you can push again straight away without re-injecting anything.
+
+Pass `{ reload: false }` to skip it, or `{ reloadDelay: 2000 }` to change the wait.
+
+Blog posts and course lessons need a different tree shape; the bridge detects that and
+handles it.
 
 ### 6. Show them
 
@@ -111,9 +118,10 @@ push path handles lessons, but the skill cannot create a lesson for you yet.
 
 ### 7. Edits
 
-Change the markup file, `CF.build()`, `CF.push()`, reload, screenshot. Each round trip
-is a few seconds. Keep the markup file as the source of truth — never hand-edit the
-PageTree.
+Change the markup file, `CF.build()`, `CF.push()`. The editor refreshes on its own, so
+the user sees the edit land. Screenshot the preview when the change is worth showing.
+Each round trip is a few seconds. Keep the markup file as the source of truth — never
+hand-edit the PageTree.
 
 ## Things that will bite you
 
